@@ -50,3 +50,15 @@ def test_only_owner_and_steward_read_audit():
     c2 = client()
     login(c2, "sam")
     assert c2.get("/audit").status_code == 200
+
+
+def test_version_returns_sha(monkeypatch):
+    monkeypatch.setenv("GIT_SHA", "abcdef1234567")
+    r = client().get("/version")
+    assert r.status_code == 200 and r.get_json()["sha"] == "abcdef1"
+
+
+def test_version_is_json_without_a_build_env(monkeypatch):
+    monkeypatch.delenv("GIT_SHA", raising=False)
+    r = client().get("/version")
+    assert r.is_json and r.get_json()["sha"] == "dev"
